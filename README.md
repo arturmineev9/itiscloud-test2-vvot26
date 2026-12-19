@@ -2,7 +2,7 @@
 
 Terraform создаёт сеть, подсеть, группу безопасности, прерываемую ВМ Ubuntu 24.04 и A-запись в существующей публичной DNS-зоне. Ansible устанавливает Apache 2.4, PHP 8.3, PostgreSQL 16 и Nextcloud **30.0.17** из официального архива.
 
-Существующая зона `vvot26.itiscl.ru` имеет имя `ru-iticl-vvot26`. По сообщению студента, преподаватель подтвердил использование этого имени. Terraform только читает зону и управляет созданной записью `files.vvot26.itiscl.ru.`. ВМ и подсеть размещаются в `ru-central1-d` согласно рекомендации преподавателя.
+Существующая зона `vvot26.itiscl.ru` имеет имя `ru-iticl-vvot26`. Terraform читает зону и управляет записью `files.vvot26.itiscl.ru.`. ВМ и подсеть размещаются в `ru-central1-d`.
 
 По условиям задания сервис работает по HTTP без TLS: используйте только учебные данные и тестовые пароли.
 
@@ -57,9 +57,9 @@ ansible-playbook -i ansible/inventory ansible/playbook.yml
 terraform -chdir=terraform plan
 ```
 
-Проверочные HTTP-запросы должны возвращать 200 или 302; откройте домен и IP в браузере и войдите как `admin`. Повторный playbook должен завершиться без ошибок и изменений; повторный Terraform plan должен сообщить `No changes`. На ВМ можно показать каталог `/var/www/nextcloud`, сайт `/etc/apache2/sites-available/nextcloud.conf` и базу командой `sudo -u postgres psql -l`.
+Проверочные HTTP-запросы должны возвращать 200 или 302; откройте домен и IP в браузере и войдите как `admin`. Повторный playbook должен завершиться без ошибок и изменений; повторный Terraform plan должен сообщить `No changes`. На ВМ приложение находится в `/var/www/nextcloud`, конфигурация сайта — в `/etc/apache2/sites-available/nextcloud.conf`. Список баз PostgreSQL можно проверить командой `sudo -u postgres psql -l`.
 
-После демонстрации удалите созданные ресурсы той же конфигурацией:
+После проверки удалите созданные ресурсы той же конфигурацией:
 
 ```bash
 export YC_TOKEN="$(yc iam create-token)"
