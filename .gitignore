@@ -1,0 +1,15 @@
+PLAN.md
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+ansible/inventory
+.ansible/
+.venv/
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+authorized_key.json
