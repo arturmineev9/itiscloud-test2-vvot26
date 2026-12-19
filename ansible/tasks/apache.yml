@@ -1,0 +1,33 @@
+---
+- name: Enable required Apache modules
+  community.general.apache2_module:
+    name: "{{ item }}"
+    state: present
+  loop: [rewrite, headers, env, dir, mime]
+  notify: Reload Apache
+
+- name: Configure the Nextcloud virtual host
+  ansible.builtin.template:
+    src: nextcloud.conf.j2
+    dest: /etc/apache2/sites-available/nextcloud.conf
+    mode: '0644'
+  notify: Reload Apache
+
+- name: Enable the Nextcloud site
+  ansible.builtin.file:
+    src: /etc/apache2/sites-available/nextcloud.conf
+    dest: /etc/apache2/sites-enabled/nextcloud.conf
+    state: link
+  notify: Reload Apache
+
+- name: Disable the default site
+  ansible.builtin.file:
+    path: /etc/apache2/sites-enabled/000-default.conf
+    state: absent
+  notify: Reload Apache
+
+- name: Start Apache
+  ansible.builtin.service:
+    name: apache2
+    state: started
+    enabled: true

@@ -1,0 +1,23 @@
+---
+- name: Install application dependencies and ACL support
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    state: present
+    name:
+      - acl
+      - apache2
+      - libapache2-mod-php8.3
+      - postgresql-16
+      - python3-psycopg2
+      - bzip2
+      - php8.3-cli
+      - php8.3-common
+      - php8.3-curl
+      - php8.3-gd
+      - php8.3-intl
+      - php8.3-mbstring
+      - php8.3-pgsql
+      - php8.3-xml
+      - php8.3-zip
+      - php8.3-bcmath

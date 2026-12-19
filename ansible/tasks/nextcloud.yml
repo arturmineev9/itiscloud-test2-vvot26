@@ -1,0 +1,68 @@
+---
+- name: Download the official Nextcloud archive
+  ansible.builtin.get_url:
+    url: "{{ archive_url }}"
+    dest: "/tmp/nextcloud-{{ nextcloud_version }}.tar.bz2"
+    checksum: "sha256:{{ archive_url }}.sha256"
+    mode: '0644'
+
+- name: Unpack Nextcloud once
+  ansible.builtin.unarchive:
+    src: "/tmp/nextcloud-{{ nextcloud_version }}.tar.bz2"
+    dest: /var/www
+    remote_src: true
+    creates: /var/www/nextcloud/occ
+    owner: www-data
+    group: www-data
+
+- name: Create data directory
+  ansible.builtin.file:
+    path: /var/www/nextcloud-data
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0770'
+
+- name: Install Nextcloud once
+  ansible.builtin.command:
+    argv:
+      - php
+      - /var/www/nextcloud/occ
+      - maintenance:install
+      - --database
+      - pgsql
+      - --database-host
+      - localhost
+      - --database-name
+      - nextcloud
+      - --database-user
+      - nextcloud
+      - --database-pass
+      - "{{ db_password }}"
+      - --admin-user
+      - admin
+      - --admin-pass
+      - "{{ admin_password }}"
+      - --data-dir
+      - /var/www/nextcloud-data
+    creates: /var/www/nextcloud/config/config.php
+  become_user: www-data
+  no_log: true
+
+- name: Read configured trusted domains
+  ansible.builtin.command:
+    argv: [php, /var/www/nextcloud/occ, config:system:get, trusted_domains, "{{ item.index }}"]
+  become_user: www-data
+  loop:
+    - { index: 0, value: "{{ ansible_host }}" }
+    - { index: 1, value: "{{ nextcloud_domain }}" }
+  register: trusted_domains
+  changed_when: false
+  failed_when: false
+
+- name: Configure trusted domains when needed
+  ansible.builtin.command:
+    argv: [php, /var/www/nextcloud/occ, config:system:set, trusted_domains, "{{ item.item.index }}", --value, "{{ item.item.value }}"]
+  become_user: www-data
+  loop: "{{ trusted_domains.results }}"
+  when: item.rc != 0 or item.stdout | trim != item.item.value

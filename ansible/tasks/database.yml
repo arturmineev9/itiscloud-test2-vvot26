@@ -1,0 +1,20 @@
+---
+- name: Start PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Create database user
+  community.postgresql.postgresql_user:
+    name: nextcloud
+    password: "{{ db_password }}"
+  become_user: postgres
+  no_log: true
+
+- name: Create database
+  community.postgresql.postgresql_db:
+    name: nextcloud
+    owner: nextcloud
+    encoding: UTF-8
+  become_user: postgres
