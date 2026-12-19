@@ -1,6 +1,6 @@
 # Nextcloud в Yandex Cloud
 
-Terraform создаёт инфраструктуру и DNS-запись; Ansible устанавливает Nextcloud **30.0.17**, Apache, PHP и PostgreSQL.
+Terraform создаёт инфраструктуру и DNS-запись; Ansible устанавливает Nextcloud, Apache, PHP и PostgreSQL.
 
 Нужны Terraform, Yandex Cloud CLI с доступом к каталогу, Ansible, SSH-ключ и существующая публичная DNS-зона. Настройки каталога, зоны и ключа находятся в `terraform/main.tf`.
 
@@ -21,8 +21,7 @@ read -rs -p 'Пароль администратора: ' NEXTCLOUD_ADMIN_PASSWO
 export NEXTCLOUD_DB_PASSWORD NEXTCLOUD_ADMIN_PASSWORD
 ansible-playbook -i ansible/inventory ansible/playbook.yml
 ```
-
-Используйте случайные пароли и храните их вне репозитория. Логин Nextcloud — `admin`.
+Логин Nextcloud — `admin`.
 
 ## Проверка и удаление
 
@@ -40,4 +39,4 @@ export YC_TOKEN="$(yc iam create-token)"
 terraform -chdir=terraform destroy
 ```
 
-Nextcloud доступен по `http://files.vvot26.itiscl.ru/` и публичному IP. HTTP не шифрует данные — используйте только тестовые данные. При удалении ВМ её файлы теряются; существующая DNS-зона сохраняется.
+Nextcloud доступен по `http://files.vvot26.itiscl.ru/` и публичному IP
