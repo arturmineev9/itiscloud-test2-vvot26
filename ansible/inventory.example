@@ -1,0 +1,2 @@
+[nextcloud]
+cloud-vm ansible_host=PUBLIC_IP ansible_user=ubuntu
